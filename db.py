@@ -4,13 +4,22 @@ def get_connection():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        password="password",
+        password="Password?12root",
         database="job_scraper"
     )
 
-def create_table():
+def create_tables():
     conn = get_connection()
     cursor = conn.cursor()
+    
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(255) UNIQUE,
+            password_hash VARCHAR(255)
+        )
+    """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jobs (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,5 +29,16 @@ def create_table():
             link TEXT
         )
     """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS saved_jobs (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            user_id INT,
+            job_id INT,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (job_id) REFERENCES jobs(id)
+        )
+    """)
+    
     conn.commit()
     conn.close()
